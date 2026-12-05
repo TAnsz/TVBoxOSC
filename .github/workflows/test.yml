@@ -20,7 +20,9 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ubuntu-26.04 ships Python 3.14, whose pip chaquopy 12.0.1 cannot import
+    # ("No module named pip._vendor.urllib3.packages.six.moves"). 22.04 has 3.10 and builds it.
+    runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       # Builds this fork only: it carries the MediaSession change a TV's voice assistant needs
@@ -86,17 +88,7 @@ jobs:
           #添加arm64支持，不支持ijk解码
           sed -i "/armeabi-v7a[\'\"]$/s#\$#, 'arm64-v8a'#" app/build.gradle
           sed -i "/armeabi-v7a[\'\"]$/s#\$#, 'arm64-v8a'#" player/build.gradle
-      # chaquopy 12.0.1 bundles a pip that cannot import on Python 3.13+ ("No module named
-      # pip._vendor.urllib3.packages.six.moves"), and ubuntu-26.04 ships 3.14. Pin 3.9, the
-      # newest release chaquopy 12.0.1 is known to build with; fall back to whatever exists.
-      - name: Setup Python
-        if: ${{ env.commit }}
-        uses: actions/setup-python@v5
-        continue-on-error: true
-        id: py
-        with:
-          python-version: '3.9'
-
+      # ubuntu-22.04 already carries a Python 3.10 that chaquopy 12.0.1 can build with.
       - name: Confirm Python
         if: ${{ env.commit }}
         run: |
@@ -106,9 +98,8 @@ jobs:
       - name: Install Python dependencies
         if: ${{ env.commit }}
         run: |
-          python3 -m pip install --upgrade pip --break-system-packages || python3 -m pip install --upgrade pip
-          python3 -m pip install --break-system-packages lxml ujson pyquery requests jsonpath cachetools pycryptodome beautifulsoup4 \
-            || python3 -m pip install lxml ujson pyquery requests jsonpath cachetools pycryptodome beautifulsoup4
+          python3 -m pip install --upgrade pip
+          python3 -m pip install lxml ujson pyquery requests jsonpath cachetools pycryptodome beautifulsoup4
 
       - name: Modify pyramid build.gradle
         if: ${{ env.commit }}
