@@ -86,9 +86,18 @@ jobs:
           #添加arm64支持，不支持ijk解码
           sed -i "/armeabi-v7a[\'\"]$/s#\$#, 'arm64-v8a'#" app/build.gradle
           sed -i "/armeabi-v7a[\'\"]$/s#\$#, 'arm64-v8a'#" player/build.gradle
-      # chaquo only needs *a* Python 3 to build the pyramid module; 3.8 is no longer in the
-      # ubuntu-26.04 runner image, so use whatever the image ships rather than pinning a version.
+      # chaquopy 12.0.1 bundles a pip that cannot import on Python 3.13+ ("No module named
+      # pip._vendor.urllib3.packages.six.moves"), and ubuntu-26.04 ships 3.14. Pin 3.9, the
+      # newest release chaquopy 12.0.1 is known to build with; fall back to whatever exists.
       - name: Setup Python
+        if: ${{ env.commit }}
+        uses: actions/setup-python@v5
+        continue-on-error: true
+        id: py
+        with:
+          python-version: '3.9'
+
+      - name: Confirm Python
         if: ${{ env.commit }}
         run: |
           python3 --version
