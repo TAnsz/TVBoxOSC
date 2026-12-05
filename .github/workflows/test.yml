@@ -23,13 +23,13 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # Builds this fork only: it carries the MediaSession change a TV's voice assistant needs
+      # (app/src/.../player/MusicPlaybackService.java, ui/fragment/PlayFragment.java).
+      # Upstream takagen99/Box has not moved since 2026-02-27, so it is dropped.
       matrix:
         include:
-          - userName: q215613905
+          - userName: TAnsz
             repoName: TVBoxOS
-            branchName: main
-          - userName: takagen99
-            repoName: Box
             branchName: main
     steps:
       - name: Checkout
